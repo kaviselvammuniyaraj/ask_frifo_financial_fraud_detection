@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: transaction-ingestion-service
+  cloud:
+    function:
+      definition: publishTransaction
+    stream:
+      bindings:
+        raw-transactions-out-0:
+          destination: raw-transactions
+          content-type: application/json
+          producer:
+            required-groups: raw-transactions-group
+      kafka:
+        binder:
+          brokers: localhost:9092
+          auto-create-topics: true
+          configuration:
+            key.serializer: org.apache.kafka.common.serialization.StringSerializer
+            value.serializer: org.apache.kafka.common.serialization.StringSerializer
+server:
+  port: 8081

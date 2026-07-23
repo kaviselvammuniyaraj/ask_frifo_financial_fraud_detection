@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: fraud-detection-engine
+  datasource:
+    url: jdbc:postgresql://localhost:5432/frauddb
+    username: fraud
+    password: fraudpass
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cache:
+    type: redis
+  cloud:
+    function:
+      definition: evaluateTransaction
+    stream:
+      bindings:
+        evaluateTransaction-in-0:
+          destination: raw-transactions
+          group: fraud-detection-group
+          content-type: application/json
+        evaluateTransaction-out-0:
+          destination: approved-transactions
+          content-type: application/json
+        evaluateTransaction-out-1:
+          destination: fraud-alerts
+          content-type: application/json
+      kafka:
+        binder:
+          brokers: localhost:9092
+          auto-create-topics: true
+
+server:
+  port: 8082

@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: account-ledger-service
+  data:
+    mongodb:
+      uri: mongodb://ledger_user:ledger_password@localhost:27017/ledger_db?authSource=admin
+      database: ledger_db
+  cloud:
+    function:
+      definition: processApprovedTransaction
+    stream:
+      bindings:
+        processApprovedTransaction-in-0:
+          destination: approved-transactions
+          group: ledger-service-group
+          content-type: application/json
+      kafka:
+        binder:
+          brokers: localhost:9092
+          auto-create-topics: true
+
+server:
+  port: 8083
